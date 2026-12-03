@@ -1,4 +1,5 @@
 from decimal import Decimal
+from datetime import date
 from sqlalchemy import Date, ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -13,3 +14,14 @@ class Category(Base):
     monthly_limit: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
 
     expenses: Mapped[list["Expense"]] = relationship(back_populates="category")
+
+class Expense(Base):
+    __tablename__ = "expenses"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    expense_date: Mapped[date] = mapped_column(Date, index=True)
+    note: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"), nullable=False, index=True)
+
+    category: Mapped["Category"] = relationship(back_populates="expenses")
