@@ -34,3 +34,9 @@ async def lifespan(app: FastAPI):
         db.close()
 
         yield #Το FastAPI να ξεκινάει κανονικά
+
+app = FastAPI(title="MoneyTrail API", lifespan=lifespan)
+
+@app.get("/")
+def root():
+    return {"status": "ok"}
