@@ -19,3 +19,6 @@ class ExpenseBase(BaseModel):
     expense_date: date
     note: str | None = Field(default=None, max_length=200)
     category_id: int
+
+class ExpenseCreate(ExpenseBase):
+    pass
