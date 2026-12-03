@@ -13,3 +13,9 @@ class CategoryCreate(CategoryBase):
 class CategoryRead(CategoryBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
+
+class ExpenseBase(BaseModel):
+    amount: Decimal = Field(..., gt=0, max_digits=10, decimal_places=2)
+    expense_date: date
+    note: str | None = Field(default=None, max_length=200)
+    category_id: int
