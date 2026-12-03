@@ -22,3 +22,8 @@ class ExpenseBase(BaseModel):
 
 class ExpenseCreate(ExpenseBase):
     pass
+
+class ExpenseRead(ExpenseBase):
+    id: int
+    category: CategoryRead #Επιστρέφει ολόκληρο το αντικείμενο της κατηγορίας (όνομα, χρώμα, όριο) αντί μόνο για το id της
+    model_config = ConfigDict(from_attributes=True)
