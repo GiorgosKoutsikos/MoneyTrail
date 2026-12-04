@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.database import Base, SessionLocal, engine, get_db
 from app import models
 from app import schemas
+from app.routers import categories
 
 #Δημιουργία πινάκων στην PostgreSQL.
 Base.metadata.create_all(bind=engine)
@@ -38,10 +39,9 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="MoneyTrail API", lifespan=lifespan)
 
+#Σύνδεση όλων των endpoints του categories
+app.include_router(categories.router)
+
 @app.get("/")
 def root():
     return {"status": "ok"}
-
-@app.get("/categories", response_model=list[schemas.CategoryRead])
-def get_categories(db: Session = Depends(get_db)):
-    return db.query(models.Category).all()
