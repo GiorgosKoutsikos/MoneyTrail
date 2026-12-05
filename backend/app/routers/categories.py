@@ -25,3 +25,18 @@ def create_category(category: schemas.CategoryCreate, db: Session = Depends(get_
     db.commit()
     db.refresh(new)
     return new
+
+@router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_category(category_id: int, db: Session = Depends(get_db)):
+
+    result = db.query(models.Category).filter(models.Category.id == category_id).first()
+    if result is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category does not exist")
+
+    expenses = db.query(models.Expense).filter(models.Expense.category_id == category_id).first()
+
+    if expenses:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot delete category with existing expenses")
+
+    db.delete(result)
+    db.commit()
