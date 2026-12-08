@@ -41,3 +41,13 @@ def create_expense(expense: schemas.ExpenseCreate, db: Session = Depends(get_db)
     db.commit()
     db.refresh(new)
     return new
+
+@router.delete("/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_expense(expense_id: int, db:Session = Depends(get_db)):
+
+    query = db.query(models.Expense).filter(models.Expense.id == expense_id).first()
+    if not query:
+         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category does not exist")
+
+    db.delete(query)
+    db.commit()
