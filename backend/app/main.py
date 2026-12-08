@@ -1,10 +1,8 @@
 from contextlib import asynccontextmanager
-from fastapi import Depends, FastAPI
-from sqlalchemy.orm import Session
-from app.database import Base, SessionLocal, engine, get_db
+from fastapi import  FastAPI
+from app.database import Base, SessionLocal, engine
 from app import models
-from app import schemas
-from app.routers import categories
+from app.routers import categories, expenses
 
 #Δημιουργία πινάκων στην PostgreSQL.
 Base.metadata.create_all(bind=engine)
@@ -41,6 +39,7 @@ app = FastAPI(title="MoneyTrail API", lifespan=lifespan)
 
 #Σύνδεση όλων των endpoints του categories
 app.include_router(categories.router)
+app.include_router(expenses.router)
 
 @app.get("/")
 def root():
