@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import  FastAPI
 from app.database import Base, SessionLocal, engine
 from app import models
-from app.routers import categories, expenses
+from app.routers import categories, expenses, analytics
 
 #Δημιουργία πινάκων στην PostgreSQL.
 Base.metadata.create_all(bind=engine)
@@ -40,6 +40,7 @@ app = FastAPI(title="MoneyTrail API", lifespan=lifespan)
 #Σύνδεση όλων των endpoints του categories
 app.include_router(categories.router)
 app.include_router(expenses.router)
+app.include_router(analytics.router)
 
 @app.get("/")
 def root():
