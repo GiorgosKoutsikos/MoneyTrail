@@ -7,6 +7,21 @@ import {
   getCategories,
 } from './api';
 
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
 export default function App() {
   const [year, setYear] = useState(new Date().getFullYear());
   const [month, setMonth] = useState(new Date().getMonth() + 1);
@@ -45,13 +60,54 @@ export default function App() {
   }, [year, month]);
 
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold">
-        MoneyTrail - {month}/{year}
-      </h1>
-      <p className="mt-2 text-lg">
-        {loading ? 'Φόρτωση...' : `Σύνολο μήνα: ${summary?.total_spent} €`}
-      </p>
+    <div className="min-h-screen bg-slate-50 text-slate-800">
+      {/* Header */}
+      <header className="bg-white border-b border-slate-200 px-6 py-4">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="bg-indigo-600 text-white p-2 rounded-lg">
+              <Wallet className="w-6 h-6" />
+            </div>
+            <h1 className="text-xl font-bold text-slate-900">MoneyTrail</h1>
+          </div>
+
+          {/* Month & Year Selectors */}
+          <div className="flex items-center gap-2">
+            <Calendar className="w-4 h4 text-slate-400" />
+            <select
+              value={month}
+              onChange={(e) => setMonth(Number(e.target.value))}
+              className="bg-slate-50 border border-slate-300 rounded-lg px-3"
+            >
+              {MONTHS.map((name, index) => (
+                <option key={index + 1} value={index + 1}>
+                  {name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={year}
+              onChange={(e) => setYear(Number(e.target.value))}
+              className="bg-slate-50 border border-slate-300 rounded-lg px-3"
+            >
+              {[2025, 2026, 2027].map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-6 py-8">
+        <p className="text-lg">
+          {loading
+            ? 'Loading...'
+            : `Total (${MONTHS[month - 1]} ${year}): ${summary?.total_spent} €`}
+        </p>
+      </main>
     </div>
   );
 }
