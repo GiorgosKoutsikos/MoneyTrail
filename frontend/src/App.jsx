@@ -6,6 +6,7 @@ import {
   getExpenses,
   getCategories,
 } from './api';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 
 const MONTHS = [
   'January',
@@ -64,6 +65,12 @@ export default function App() {
   const prevTotal = Number(summary?.prev_total || 0); //Σύνολο εξόδων προηγούμενου μήνα
   const pctChange = summary?.percentage_change;
 
+  //Μετατρέπει τα ποσά σε καθαρούς αριθμούς και κρατάει μόνο τις κατηγορίες με έξοδα > 0 για το γράφημα
+  //(...c) Αντιγράφει όλα τα υπάρχοντα πεδία της κατηγορίας όπως είναι (π.χ. όνομα, χρώμα, όριο)
+  const chartData = categoryStats
+    .map((c) => ({ ...c, spent: Number(c.spent || 0) }))
+    .filter((c) => c.spent > 0);
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       {/* Header */}
@@ -110,57 +117,152 @@ export default function App() {
         {loading ? (
           <p className="text-center text-slate-500 py-12">Loading data...</p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Card 1: Total Spent */}
-            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                {/* Βρίσκει το όνομα του μήνα από τη λίστα (month - 1 επειδή οι λίστες ξεκινούν από το 0) */}
-                Total Spent ({MONTHS[month - 1]})
-              </p>
-              <p className="text-3xl font-bold texl-slate-900 mt-2">
-                {/* Εμφανίζει το ποσό πάντα με 2 δεκαδικά ψηφία */}
-                {totalSpent.toFixed(2)} €
-              </p>
-            </div>
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Card 1: Total Spent */}
+              <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <p className="text-sm font-medium text-slate-500">
+                  {/* Βρίσκει το όνομα του μήνα από τη λίστα (month - 1 επειδή οι λίστες ξεκινούν από το 0) */}
+                  Total Spent ({MONTHS[month - 1]})
+                </p>
+                <p className="text-3xl font-bold texl-slate-900 mt-2">
+                  {/* Εμφανίζει το ποσό πάντα με 2 δεκαδικά ψηφία */}
+                  {totalSpent.toFixed(2)} €
+                </p>
+              </div>
 
-            {/* Card 2: Previous Month */}
-            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Previous Month
-              </p>
-              <p className="text-3xl font-bold text-slate-700 mt-2">
-                {prevTotal.toFixed(2)} €
-              </p>
-            </div>
+              {/* Card 2: Previous Month */}
+              <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <p className="text-sm font-medium text-slate-500">
+                  Previous Month
+                </p>
+                <p className="text-3xl font-bold text-slate-700 mt-2">
+                  {prevTotal.toFixed(2)} €
+                </p>
+              </div>
 
-            {/* Card 3: Percentage Change */}
-            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                vs Previous Month
-              </p>
-              <div className="flex items-center gap-2 mt-2">
-                {pctChange === null || pctChange === undefined ? (
-                  <span>-</span>
-                ) : (
-                  <>
-                    <span
-                      className={`text-3xl font-bold ${
-                        pctChange > 0 ? 'text-rose-600' : 'text-emerald-600'
-                      }`}
-                    >
-                      {pctChange > 0 ? `+${pctChange}%` : `${pctChange}%`}
-                    </span>
+              {/* Card 3: Percentage Change */}
+              <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <p className="text-sm font-medium text-slate-500">
+                  vs Previous Month
+                </p>
+                <div className="flex items-center gap-2 mt-2">
+                  {pctChange === null || pctChange === undefined ? (
+                    <span>-</span>
+                  ) : (
+                    <>
+                      <span
+                        className={`text-3xl font-bold ${
+                          pctChange > 0 ? 'text-rose-600' : 'text-emerald-600'
+                        }`}
+                      >
+                        {pctChange > 0 ? `+${pctChange}%` : `${pctChange}%`}
+                      </span>
 
-                    {pctChange > 0 ? (
-                      <TrendingUp className="w-6 h-6 text-rose-600" />
-                    ) : (
-                      <TrendingDown className="w-6 h-6 text-emerald-600" />
-                    )}
-                  </>
-                )}
+                      {pctChange > 0 ? (
+                        <TrendingUp className="w-6 h-6 text-rose-600" />
+                      ) : (
+                        <TrendingDown className="w-6 h-6 text-emerald-600" />
+                      )}
+                    </>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+
+            {/* Middle Section: Donut Chart & Budget Progress */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+              {/* Left: Spending Breakdown Chart */}
+              <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <h2 className="text-base font-semibold text-slate-900 mb-4">
+                  Spending Breakdown
+                </h2>
+                {chartData.length === 0 ? (
+                  <p className="text-sm text-slate-400 py-16 text-center">
+                    No expenses recorded for this month.
+                  </p>
+                ) : (
+                  <div className="h-64">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={chartData}
+                          dataKey="spent"
+                          nameKey="name"
+                          innerRadius={60}
+                          outerRadius={90}
+                          paddingAngle={3}
+                        >
+                          {chartData.map((entry) => (
+                            <Cell key={entry.category_id} fill={entry.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          formatter={(value) => `${Number(value).toFixed(2)} €`}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </div>
+
+              {/* Right: Budget Progress Bars */}
+              <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <h2 className="text-base font-semibold text-slate-900 mb-4">
+                  Monthly Budgets
+                </h2>
+                <div className="space-y-4">
+                  {chartData.map((cat) => {
+                    const spent = Number(cat.spent || 0);
+
+                    //Ελέγχει αν υπάρχει μηνιαίο όριο
+                    const limit = cat.monthly_limit
+                      ? Number(cat.monthly_limit) //Αν υπάρχει, το κάνει αριθμό
+                      : null;
+
+                    //Υπολογίζει το ποσοστό γεμίσματος της μπάρας.
+                    const pct = limit
+                      ? Math.min((spent / limit) * 100, 100)
+                      : 0;
+
+                    const isOver = limit && spent > limit;
+
+                    return (
+                      <div key={cat.category_id}>
+                        <div className="flex justify-between text-sm mb-1">
+                          <span className="font-medium text-slate-800">
+                            {cat.name}
+                          </span>
+                          <span className="text-slate-500">
+                            <strong
+                              className={
+                                isOver ? 'text-rose-600' : 'text-slate-900'
+                              }
+                            >
+                              {spent.toFixed(2)} €
+                            </strong>
+                            {limit ? ` / ${limit.toFixed(2)} €` : ' (No limit)'}
+                          </span>
+                        </div>
+                        {/* Το && σημαίνει "εμφάνισε την μπάρα μόνο αν η κατηγορία έχει όριο */}
+                        {limit && (
+                          <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                            <div
+                              className="h-2.5 rounded-full transition-all"
+                              style={{
+                                width: `${pct}%`,
+                                backgroundColor: isOver ? '#ef4444' : cat.color,
+                              }}
+                            ></div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </>
         )}
       </main>
     </div>
