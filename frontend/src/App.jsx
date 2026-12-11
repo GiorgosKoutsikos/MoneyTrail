@@ -1,11 +1,20 @@
 import { useState, useEffect } from 'react';
-import { Wallet, TrendingUp, TrendingDown, Calendar } from 'lucide-react';
+import {
+  Wallet,
+  TrendingUp,
+  TrendingDown,
+  Calendar,
+  Trash2,
+} from 'lucide-react';
+
 import {
   getMonthlySummary,
   getCategoryAnalytics,
   getExpenses,
   getCategories,
+  deleteCategory,
 } from './api';
+
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 
 const MONTHS = [
@@ -59,6 +68,16 @@ export default function App() {
   useEffect(() => {
     fetchData();
   }, [year, month]);
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this expense')) return;
+    try {
+      await deleteCategory(id);
+      fetchData();
+    } catch (error) {
+      console.error('Error deleting expense: ', error);
+    }
+  };
 
   //Παίρνει τα ποσά από το summary (αν δεν έχουν φορτώσει ακόμα, βάζει 0 για να μην κρασάρει η σελίδα)
   const totalSpent = Number(summary?.total_spent || 0); //Σύνολο εξόδων τρέχοντος μήνα
@@ -261,6 +280,67 @@ export default function App() {
                   })}
                 </div>
               </div>
+            </div>
+            {/* Bottom Section: Recent Transactions Table */}
+            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mt-8">
+              <h2 className="text-base font-semibold text-slate-900 mb-4">
+                Transactions ({MONTHS[month - 1]} {year})
+              </h2>
+
+              {expenses.length === 0 ? (
+                <p className="text-sm text-slate-400 py-8 text-center">
+                  No transactions found for this month.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                        <th className="py-3 px-4">Date</th>
+                        <th className="py-3 px-4">Category</th>
+                        <th className="py-3 px-4">Note</th>
+                        <th className="py-3 px-4 text-right">Amount</th>
+                        <th className="py-3 px-4 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-sm">
+                      {expenses.map((exp) => (
+                        <tr key={exp.id} className="hover:bg-slate-50">
+                          <td className="py-3 px-4 text-slate-600">
+                            {exp.expense_date}
+                          </td>
+                          <td className="py-3 px-4">
+                            <span
+                              className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-white"
+                              style={{
+                                backgroundColor:
+                                  exp.category?.color || '#64748b',
+                              }}
+                            >
+                              {exp.category?.name}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-slate-700">
+                            {exp.note || '—'}
+                          </td>
+                          <td className="py-3 px-4 text-right font-semibold text-slate-900">
+                            {Number(exp.amount).toFixed(2)} €
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <button
+                              onClick={() => handleDelete(exp.id)}
+                              className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
+                              title="Delete"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </>
         )}
