@@ -188,6 +188,27 @@ export default function App() {
                 </option>
               ))}
             </select>
+
+            <button
+              onClick={() => setShowCategoryModal(true)}
+              className="inline-flex items-center gap-1.5 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              Category
+            </button>
+
+            <button
+              onClick={() => {
+                if (categories.length > 0 && !categoryId) {
+                  setCategoryId(categories[0].id);
+                }
+                setShowExpenseModal(true);
+              }}
+              className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              Add Expense
+            </button>
           </div>
         </div>
       </header>
