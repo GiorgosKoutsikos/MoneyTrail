@@ -120,6 +120,25 @@ export default function App() {
     }
   };
 
+  const handleCreateCategory = async (e) => {
+    e.preventDefault();
+    try {
+      await createCategory({
+        name: catName,
+        color: catColor,
+        monthly_limit: catLimit ? Number(catLimit) : null,
+      });
+
+      setCatName('');
+      setCatColor('#3B82F6');
+      setCatLimit('');
+      setShowCategoryModal(false);
+      fetchData();
+    } catch (error) {
+      console.error('Error creating category: ', error);
+    }
+  };
+
   //Παίρνει τα ποσά από το summary (αν δεν έχουν φορτώσει ακόμα, βάζει 0 για να μην κρασάρει η σελίδα)
   const totalSpent = Number(summary?.total_spent || 0); //Σύνολο εξόδων τρέχοντος μήνα
   const prevTotal = Number(summary?.prev_total || 0); //Σύνολο εξόδων προηγούμενου μήνα
