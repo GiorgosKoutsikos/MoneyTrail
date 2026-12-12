@@ -5,6 +5,8 @@ import {
   TrendingDown,
   Calendar,
   Trash2,
+  Plus,
+  X,
 } from 'lucide-react';
 
 import {
@@ -12,7 +14,9 @@ import {
   getCategoryAnalytics,
   getExpenses,
   getCategories,
-  deleteCategory,
+  deleteExpense,
+  createExpense,
+  createCategory,
 } from './api';
 
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
@@ -40,6 +44,22 @@ export default function App() {
   const [expenses, setExpenses] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const [showExpenseModal, setShowExpenseModal] = useState(false);
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
+
+  //Form states for new expense
+  const [amount, setAmount] = useState('');
+  const [expenseDate, setExpenseDate] = useState(
+    new Date().toISOString().split('T')[0],
+  );
+  const [note, setNote] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+
+  //Form states for new category
+  const [catName, setCatName] = useState('');
+  const [catColor, setCatColor] = useState('#3B82F6');
+  const [catLimit, setCatLimit] = useState('');
 
   const fetchData = async () => {
     setLoading(true);
@@ -76,6 +96,27 @@ export default function App() {
       fetchData();
     } catch (error) {
       console.error('Error deleting expense: ', error);
+    }
+  };
+
+  const handleCreateExpense = async (e) => {
+    e.preventDefault(); //Σταματάει το αυτόματο refresh της σελίδας από τη φόρμα
+    try {
+      //Στέλνει το νέο έξοδο στο backend
+      await createExpense({
+        amount: Number(amount),
+        expense_date: expenseDate,
+        note: note || null,
+        category_id: Number(categoryId),
+      });
+
+      //Αδειάζει τα πεδία της φόρμας
+      setAmount('');
+      setNote('');
+      setShowExpenseModal(false); //Κλείνει το παράθυρο
+      fetchData(); //Ξαναφέρνει τα δεδομένα από τη βάση για να ενημερωθεί το dashboard
+    } catch (error) {
+      console.error('Error creating expense: ', error);
     }
   };
 
@@ -281,6 +322,7 @@ export default function App() {
                 </div>
               </div>
             </div>
+
             {/* Bottom Section: Recent Transactions Table */}
             <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mt-8">
               <h2 className="text-base font-semibold text-slate-900 mb-4">
