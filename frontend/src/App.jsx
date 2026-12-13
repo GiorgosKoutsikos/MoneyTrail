@@ -92,7 +92,7 @@ export default function App() {
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this expense')) return;
     try {
-      await deleteCategory(id);
+      await deleteExpense(id);
       fetchData();
     } catch (error) {
       console.error('Error deleting expense: ', error);
