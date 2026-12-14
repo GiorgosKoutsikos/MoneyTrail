@@ -40,3 +40,28 @@ def delete_category(category_id: int, db: Session = Depends(get_db)):
 
     db.delete(result)
     db.commit()
+
+@router.put("/{category_id}", response_model=schemas.CategoryRead)
+def update_category(category_id: int, category_data: schemas.CategoryUpdate, db: Session = Depends(get_db)):
+    category = db.query(models.Category).filter(models.Category.id == category_id).first()
+    if category is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category does not exist")
+
+    #Μετατρέπει τα δεδομένα σε dictionary, κρατώντας ΜΟΝΟ όσα πεδία έστειλε ο χρήστης
+    update_fields = category_data.model_dump(exclude_unset=True)
+
+    if "name" in update_fields:
+         exists =
+         db.query(models.Category).filter(models.Category.name == update_fields["name"], models.Category.id != category_id, #Ελέγχει αν υπάρχει κάποια άλλη κατηγορία (id != category_id) με το ίδιο όνομα, εξαιρώντας την τρέχουσα.
+                                          ).first()
+
+    if exists:
+            raise HTTPException(status_code=400, detail="Category name already exists")
+
+    #Ενημερώνει δυναμικά ένα-ένα τα πεδία του εξόδου με τις νέες τιμές
+    for key, value in update_fields.items():
+         setattr(category, key, value)
+
+    db.commit()
+    db.refresh(category)
+    return category
