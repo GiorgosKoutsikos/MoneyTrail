@@ -16,5 +16,7 @@ export const getMonthlySummary = (params) =>
   api.get('/analytics/monthly-summary', { params });
 export const getCategoryAnalytics = (params) =>
   api.get('/analytics/by-category', { params });
+export const getYearlyAnalytics = (params) =>
+  api.get('/analytics/yearly', { params });
 
 export default api;
