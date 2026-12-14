@@ -32,3 +32,9 @@ class CategoryUpdate(BaseModel):
     name: str | None = None
     color: str | None = None
     monthly_limit: float | None = None
+
+class ExpenseUpdate(BaseModel):
+    amount: float | None = None
+    expense_date: date | None = None
+    note: str | None = None
+    category_id: int | None = None
