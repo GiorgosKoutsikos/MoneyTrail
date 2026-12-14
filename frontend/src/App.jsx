@@ -48,6 +48,13 @@ const MONTHS = [
   'December',
 ];
 
+const START_YEAR = 2026; //Ορίζουμε το έτος που θέλουμε να εμφανίζεται στη λίστα
+const endYear = new Date().getFullYear() + 2;
+const years = Array.from(
+  { length: endYear - START_YEAR + 1 }, //Άδεια λίστα με τόσες θέσεις
+  (_, i) => START_YEAR + i, //Πώς να γεμίσει κάθε κενή θέση
+);
+
 export default function App() {
   const [year, setYear] = useState(new Date().getFullYear());
   const [month, setMonth] = useState(new Date().getMonth() + 1);
@@ -197,7 +204,7 @@ export default function App() {
               onChange={(e) => setYear(Number(e.target.value))}
               className="bg-slate-50 border border-slate-300 rounded-lg px-3"
             >
-              {[2025, 2026, 2027].map((y) => (
+              {years.map((y) => (
                 <option key={y} value={y}>
                   {y}
                 </option>
