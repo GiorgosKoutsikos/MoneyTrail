@@ -69,6 +69,7 @@ export default function App() {
   const [yearlyData, setYearlyData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingExpense, setEditingExpense] = useState(null);
+  const [editingCategory, setEditingCategory] = useState(null);
 
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
@@ -237,7 +238,13 @@ export default function App() {
             </select>
 
             <button
-              onClick={() => setShowCategoryModal(true)}
+              onClick={() => {
+                setEditingCategory(null);
+                setCatName('');
+                setCatColor('#3B82F6');
+                setCatLimit('');
+                setShowCategoryModal(true);
+              }}
               className="inline-flex items-center gap-1.5 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
             >
               <Plus className="w-4 h-4" />
@@ -246,6 +253,9 @@ export default function App() {
 
             <button
               onClick={() => {
+                setEditingExpense(null);
+                setAmount('');
+                setNote('');
                 if (categories.length > 0 && !categoryId) {
                   setCategoryId(categories[0].id);
                 }
@@ -525,9 +535,14 @@ export default function App() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-slate-900">New Expense </h3>
+              <h3 className="text-lg font-bold text-slate-900">
+                {editingExpense ? 'Edit Expense' : 'New Expense'}
+              </h3>
               <button
-                onClick={() => setShowExpenseModal(false)}
+                onClick={() => {
+                  setShowExpenseModal(false);
+                  setEditingExpense(null);
+                }}
                 className="text-slate-400 hover:text-slate-600"
               >
                 <X className="w-5 h-5" />
@@ -603,12 +618,15 @@ export default function App() {
                     type="submit"
                     className="px-4 py-2 text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg"
                   >
-                    Save Expense
+                    {editingExpense ? 'Save Changes' : 'Add Expense'}
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => setShowExpenseModal(false)}
+                    onClick={() => {
+                      setShowExpenseModal(false);
+                      setEditingExpense(null);
+                    }}
                     className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg"
                   >
                     Cancel
