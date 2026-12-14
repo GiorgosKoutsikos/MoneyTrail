@@ -84,3 +84,38 @@ def get_categories(year: int | None = None, month: int | None = None, db: Sessio
         })
 
     return result
+
+@router.get("/yearly")
+def get_yearly_analytics(year: int | None = None, db: Session = Depends(get_db)):
+    if year is None:
+        year = date.today().year
+
+    rows = (
+        db.query(
+            #Απομονώνει τον αριθμό του μήνα (1-12) από την ημερομηνία και ονομάζει τη στήλη "month"
+            extract("month", models.Expense.expense_date).label("month"),
+            #Αθροίζει τα ποσά (αν δεν υπάρχει ποσό βάζει 0) και ονομάζει τη στήλη "total_spent"
+            func.coalesce(func.sum(models.Expense.amount), 0).label("total_spent"),
+        ).filter(extract("year", models.Expense.expense_date) == year)
+        #Ομαδοποιεί τα αποτελέσματα ανά μήνα και τα φέρνει σε λίστα
+        .group_by(extract("month", models.Expense.expense_date)).all()
+    )
+
+    #Μετατροπή σε dictionary {μήνας: ποσό} για γρήγορη αναζήτηση
+    totals_by_month = {int(r.month): float(r.total_spent) for r in rows}
+
+    month_names = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ]
+
+    #Δημιουργεί τελική λίστα και για τους 12 μήνες (βάζοντας 0.0 όπου δεν υπήρχαν έξοδα)
+    result = []
+    for m in range(1, 13):
+        result.append({
+            "month": m,
+            "name": month_names[m - 1],
+            "total_spent": totals_by_month.get(m, 0.0)
+        })
+
+    return result
