@@ -17,9 +17,21 @@ import {
   deleteExpense,
   createExpense,
   createCategory,
+  getYearlyAnalytics,
 } from './api';
 
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+} from 'recharts';
 
 const MONTHS = [
   'January',
@@ -43,6 +55,7 @@ export default function App() {
   const [categoryStats, setCategoryStats] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [yearlyData, setYearlyData] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [showExpenseModal, setShowExpenseModal] = useState(false);
@@ -64,13 +77,14 @@ export default function App() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      //Εκτελεί ταυτόχρονα και τις 4 κλήσεις στο API και περιμένει να ολοκληρωθούν όλες
-      const [summaryRes, catStatsRes, expensesRes, categoriesRes] =
+      //Εκτελεί ταυτόχρονα και τις 5 κλήσεις στο API και περιμένει να ολοκληρωθούν όλες
+      const [summaryRes, catStatsRes, expensesRes, categoriesRes, yearlyRes] =
         await Promise.all([
           getMonthlySummary({ year, month }),
           getCategoryAnalytics({ year, month }),
           getExpenses({ year, month }),
           getCategories(),
+          getYearlyAnalytics({ year }),
         ]);
 
       //Αποθηκεύει τα δεδομένα (.data) κάθε απάντησης στα αντίστοιχα states
@@ -78,6 +92,7 @@ export default function App() {
       setCategoryStats(catStatsRes.data);
       setExpenses(expensesRes.data);
       setCategories(categoriesRes.data);
+      setYearlyData(yearlyRes.data);
     } catch (error) {
       console.error('Error Loading: ', error);
     } finally {
@@ -360,6 +375,42 @@ export default function App() {
                     );
                   })}
                 </div>
+              </div>
+            </div>
+
+            {/* Yearly Overview Bar Chart */}
+            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mt-8">
+              <h2 className="text-base font-semibold text-slate-900 mb-4">
+                Yearly Spending Overview ({year})
+              </h2>
+              <div className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={yearlyData}>
+                    <CartesianGrid
+                      strokeDasharray="3 3" //Διακεκομμένες
+                      vertical={false} //Μόνο τις οριζόντιες γραμμές
+                      stroke="#e2e8f0"
+                    />
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fill: '#64748b', fontSize: 12 }}
+                    />
+                    <YAxis tick={{ fill: '#64748b', fontSize: 12 }} />
+                    <Tooltip
+                      formatter={(value) => [
+                        `${Number(value).toFixed(2)} €`,
+                        'Total Spent',
+                      ]}
+                      cursor={{ fill: '#f1f5f9' }}
+                    />
+                    <Bar
+                      dataKey="total_spent"
+                      fill="#4f46e5"
+                      radius={[6, 6, 0, 0]} //Στρογγυλεύει τις δύο πάνω γωνίες της μπάρας
+                      maxBarSize={48}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
             </div>
 
