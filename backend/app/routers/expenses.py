@@ -52,7 +52,7 @@ def delete_expense(expense_id: int, db:Session = Depends(get_db)):
     db.delete(query)
     db.commit()
 
-@router.put("/{expense_id}", response_model=schemas.ExpenseOut)
+@router.put("/{expense_id}", response_model=schemas.ExpenseRead)
 def update_expense(expense_id: int, expense_data: schemas.ExpenseUpdate, db: Session = Depends(get_db)):
     expense = db.query(models.Expense).filter(models.Expense.id == expense_id).first()
     if not expense:
