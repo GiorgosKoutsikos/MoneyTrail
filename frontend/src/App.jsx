@@ -7,6 +7,7 @@ import {
   Trash2,
   Plus,
   X,
+  Pencil,
 } from 'lucide-react';
 
 import {
@@ -15,9 +16,12 @@ import {
   getExpenses,
   getCategories,
   deleteExpense,
+  deleteCategory,
   createExpense,
   createCategory,
   getYearlyAnalytics,
+  updateCategory,
+  updateExpense,
 } from './api';
 
 import {
@@ -64,6 +68,7 @@ export default function App() {
   const [categories, setCategories] = useState([]);
   const [yearlyData, setYearlyData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [editingExpense, setEditingExpense] = useState(null);
 
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
@@ -121,21 +126,41 @@ export default function App() {
     }
   };
 
+  const handleEditExpenseClick = (expense) => {
+    //Αποθηκεύει ποιο έξοδο επεξεργαζόμαστε
+    setEditingExpense(expense);
+    //Προ-συμπληρώνει τα πεδία της φόρμας με τα τρέχοντα στοιχεία του εξόδου
+    setAmount(expense.amount);
+    setCategoryId(expense.category_id);
+    setExpenseDate(expense.expense_date);
+    setNote(expense.note || '');
+
+    setShowExpenseModal(true);
+  };
+
   const handleCreateExpense = async (e) => {
     e.preventDefault(); //Σταματάει το αυτόματο refresh της σελίδας από τη φόρμα
+
+    //Ετοιμάζει το πακέτο δεδομένων στη μορφή που περιμένει το backend
+    const payload = {
+      amount: parseFloat(amount),
+      category_id: parseInt(categoryId),
+      expense_date: expenseDate,
+      note: note || null,
+    };
+
     try {
-      //Στέλνει το νέο έξοδο στο backend
-      await createExpense({
-        amount: Number(amount),
-        expense_date: expenseDate,
-        note: note || null,
-        category_id: Number(categoryId),
-      });
+      if (editingExpense) {
+        await updateExpense(editingExpense.id, payload);
+      } else {
+        await createExpense(payload);
+      }
 
       //Αδειάζει τα πεδία της φόρμας
       setAmount('');
       setNote('');
       setShowExpenseModal(false); //Κλείνει το παράθυρο
+      setEditingExpense(null); //Επανέρχεται η φόρμα σε κατάσταση δημιουργίας
       fetchData(); //Ξαναφέρνει τα δεδομένα από τη βάση για να ενημερωθεί το dashboard
     } catch (error) {
       console.error('Error creating expense: ', error);
@@ -467,13 +492,22 @@ export default function App() {
                             {Number(exp.amount).toFixed(2)} €
                           </td>
                           <td className="py-3 px-4 text-right">
-                            <button
-                              onClick={() => handleDelete(exp.id)}
-                              className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
-                              title="Delete"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                onClick={() => handleEditExpenseClick(exp)}
+                                className="text-slate-400 hover:text-blue-600 p-1 rounded transition-colors"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+
+                              <button
+                                onClick={() => handleDelete(exp.id)}
+                                className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
+                                title="Delete"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
