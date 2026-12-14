@@ -51,3 +51,28 @@ def delete_expense(expense_id: int, db:Session = Depends(get_db)):
 
     db.delete(query)
     db.commit()
+
+@router.put("/{expense_id}", response_model=schemas.ExpenseOut)
+def update_expense(expense_id: int, expense_data: schemas.ExpenseUpdate, db: Session = Depends(get_db)):
+    expense = db.query(models.Expense).filter(models.Expense.id == expense_id).first()
+    if not expense:
+              raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Expense does not exist")
+
+    #Μετατρέπει τα δεδομένα σε dictionary, κρατώντας ΜΟΝΟ όσα πεδία έστειλε ο χρήστης
+    update_fields = expense_data.model_dump(exclude_unset=True)
+
+    if "category_id" in update_fields:
+         category = (
+              db.query(models.Category).filter(models.Category.category_id == update_fields["category_id"]).first()
+         )
+
+         if not category:
+            raise HTTPException(status_code=404, detail="Category not found")
+
+    #Ενημερώνει δυναμικά ένα-ένα τα πεδία του εξόδου με τις νέες τιμές
+    for key, value in update_fields.items():
+        setattr(expense, key, value)
+
+    db.commit()
+    db.refresh(expense)
+    return expense
