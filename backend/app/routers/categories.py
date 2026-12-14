@@ -51,8 +51,8 @@ def update_category(category_id: int, category_data: schemas.CategoryUpdate, db:
     update_fields = category_data.model_dump(exclude_unset=True)
 
     if "name" in update_fields:
-         exists =
-         db.query(models.Category).filter(models.Category.name == update_fields["name"], models.Category.id != category_id, #Ελέγχει αν υπάρχει κάποια άλλη κατηγορία (id != category_id) με το ίδιο όνομα, εξαιρώντας την τρέχουσα.
+         exists = db.query(models.Category).filter(models.Category.name == update_fields["name"],
+         models.Category.id != category_id, #Ελέγχει αν υπάρχει κάποια άλλη κατηγορία (id != category_id) με το ίδιο όνομα, εξαιρώντας την τρέχουσα.
                                           ).first()
 
     if exists:
