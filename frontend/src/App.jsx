@@ -71,6 +71,9 @@ export default function App() {
   const [editingExpense, setEditingExpense] = useState(null);
   const [editingCategory, setEditingCategory] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(
+    new Date().toISOString().split('T')[0], //Ξεκινάει αυτόματα με τη σημερινή ημερομηνία
+  );
 
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
@@ -404,33 +407,54 @@ export default function App() {
               </div>
 
               {/* Right: Budget Progress Bars */}
-              <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-slate-900 mb-4">
-                  Monthly Budgets
-                </h2>
-                <div className="space-y-4">
-                  {chartData.map((cat) => {
-                    const spent = Number(cat.spent || 0);
+              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                {/* Header με τίτλο & επιλογέα ημέρας */}
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-base font-semibold text-slate-900">
+                    Daily Spending
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Total for day: {''}
+                    <strong className="text-slate-800">
+                      {expenses
+                        .filter((exp) => exp.expense_date === selectedDate) //έξοδα μόνο όσα έγιναν τη συγκεκριμένη ημερομηνία
+                        .reduce((sum, exp) => sum + Number(exp.amount), 0) //Ξεκινάει από το 0 και προσθέτει ένα-ένα τα ποσά των φιλτραρισμένων εξόδων
+                        .toFixed(2)}
+                      €
+                    </strong>
+                  </p>
+                </div>
 
-                    //Ελέγχει αν υπάρχει μηνιαίο όριο
+                <input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 bg-slate-50 focus:outline-none focus:border-indigo-500"
+                />
+
+                {/* Λίστα κατηγοριών για τη συγκεκριμένη ημέρα */}
+                <div className="space-y-4">
+                  {categories.map((cat) => {
+                    const spent = expenses
+                      .filter(
+                        (exp) =>
+                          exp.category_id === cat.id &&
+                          exp.expense_date === selectedDate,
+                      )
+                      .reduce((sum, exp) => sum + Number(exp.amount), 0);
+
                     const limit = cat.monthly_limit
-                      ? Number(cat.monthly_limit) //Αν υπάρχει, το κάνει αριθμό
+                      ? Number(cat.monthly_limit)
                       : null;
 
-                    //Υπολογίζει το ποσοστό γεμίσματος της μπάρας.
                     const pct = limit
                       ? Math.min((spent / limit) * 100, 100)
                       : 0;
 
                     const isOver = limit && spent > limit;
 
-                    //Βρίσκει ολόκληρο το αντικείμενο της κατηγορίας από την κύρια λίστα (ώστε να έχουμε και χρώμα/όριο για το Edit)
-                    const fullCat = categories.find(
-                      (c) => c.id === cat.category_id,
-                    );
-
                     return (
-                      <div key={cat.category_id}>
+                      <div key={cat.id}>
                         <div className="flex justify-between items-center text-sm mb-1">
                           <span className="font-medium text-slate-800">
                             {cat.name}
@@ -450,32 +474,25 @@ export default function App() {
                                 : ' (No limit)'}
                             </span>
 
-                            {fullCat && (
-                              <div className="flex items-center gap-1 ml-1">
-                                <button
-                                  onClick={() =>
-                                    handleEditCategoryClick(fullCat)
-                                  }
-                                  className="text-slate-400 hover:text-blue-600 p-1 rounded transition-colors"
-                                  title="Edit Category"
-                                >
-                                  <Pencil className="w-3.5 h-3.5" />
-                                </button>
-
-                                <button
-                                  onClick={() =>
-                                    handleDeleteCategory(fullCat.id)
-                                  }
-                                  className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            )}
+                            <div className="flex items-center gap-1 ml-1">
+                              <button
+                                onClick={() => handleEditCategoryClick(cat)}
+                                className="text-slate-400 hover:text-blue-600 p-1 rounded transition-colors"
+                                title="Edit category"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteCategory(cat.id)}
+                                className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
+                                title="Delete category"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           </div>
                         </div>
 
-                        {/* Κάτω σειρά: Η μπάρα προόδου από κάτω */}
                         {limit && (
                           <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
                             <div
