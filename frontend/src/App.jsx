@@ -121,7 +121,25 @@ export default function App() {
     fetchData();
   }, [year, month]);
 
-  const dailyChartData = categories
+  const visibleCategoriesForDay = [...categories]; //Αντίγραφο με όλες τις ενεργές κατηγορίες.
+
+  expenses
+    .filter((exp) => exp.expense_date === selectedDate)
+    .forEach((exp) => {
+      const alreadyInList = visibleCategoriesForDay.some(
+        (c) => c.id === exp.category_id, //Ελέγχει αν η κατηγορία αυτού του εξόδου υπάρχει ήδη στη λίστα
+      );
+      if (!alreadyInList && exp.category) {
+        //Αν δεν υπάρχει, την προσθέτει προσωρινά στη λίστα μόνο για εκείνη τη μέρα (visibleCategoriesForDay.push(...)) και της κολλάει τη σημαία isArchived: true, ώστε το UI να ξέρει ότι είναι παλιά/διαγραμμένη.
+        visibleCategoriesForDay.push({
+          ...exp.category,
+          isArchived: true,
+        });
+      }
+    });
+
+  //Φτιάχνει τα δεδομένα του γραφήματος χρησιμοποιώντας αυτή τη συμπληρωμένη λίστα, ώστε να φαίνονται κανονικά και τα έξοδα των αρχειοθετημένων κατηγοριών.
+  const dailyChartData = visibleCategoriesForDay
     .map((cat) => {
       const spent = expenses
         .filter(
@@ -312,6 +330,7 @@ export default function App() {
                 setEditingExpense(null);
                 setAmount('');
                 setNote('');
+                setExpenseDate(selectedDate);
                 if (categories.length > 0 && !categoryId) {
                   setCategoryId(categories[0].id);
                 }
@@ -456,7 +475,7 @@ export default function App() {
 
                 {/* Λίστα κατηγοριών για τη συγκεκριμένη ημέρα */}
                 <div className="space-y-4">
-                  {categories.map((cat) => {
+                  {visibleCategoriesForDay.map((cat) => {
                     const spent = expenses
                       .filter(
                         (exp) =>
@@ -479,7 +498,12 @@ export default function App() {
                       <div key={cat.id}>
                         <div className="flex justify-between items-center text-sm mb-1">
                           <span className="font-medium text-slate-800">
-                            {cat.name}
+                            {cat.name}{' '}
+                            {cat.isArchived && (
+                              <span className="ml-2 text-xs text-slate-400">
+                                (Archived)
+                              </span>
+                            )}
                           </span>
 
                           <div className="flex items-center gap-2">
@@ -495,23 +519,24 @@ export default function App() {
                                 ? ` / ${limit.toFixed(2)} €`
                                 : ' (No limit)'}
                             </span>
-
-                            <div className="flex items-center gap-1 ml-1">
-                              <button
-                                onClick={() => handleEditCategoryClick(cat)}
-                                className="text-slate-400 hover:text-blue-600 p-1 rounded transition-colors"
-                                title="Edit category"
-                              >
-                                <Pencil className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => handleDeleteCategory(cat.id)}
-                                className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
-                                title="Delete category"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
+                            {!cat.isArchived && (
+                              <div className="flex items-center gap-1 ml-1">
+                                <button
+                                  onClick={() => handleEditCategoryClick(cat)}
+                                  className="text-slate-400 hover:text-blue-600 p-1 rounded transition-colors"
+                                  title="Edit category"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteCategory(cat.id)}
+                                  className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
+                                  title="Delete category"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            )}
                           </div>
                         </div>
 

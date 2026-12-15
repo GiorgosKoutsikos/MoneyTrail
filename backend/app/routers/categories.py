@@ -9,7 +9,7 @@ router = APIRouter(prefix="/categories", tags=["Categories"])
 
 @router.get("/", response_model=list[schemas.CategoryRead])
 def get_all_categories(db: Session = Depends(get_db)):
-    return db.query(models.Category).order_by(models.Category.name).all()
+    return db.query(models.Category).filter(models.Category.is_active == True).all()
 
 @router.post("/", response_model=schemas.CategoryRead, status_code=status.HTTP_201_CREATED)
 def create_category(category: schemas.CategoryCreate, db: Session = Depends(get_db)):
@@ -28,17 +28,11 @@ def create_category(category: schemas.CategoryCreate, db: Session = Depends(get_
 
 @router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_category(category_id: int, db: Session = Depends(get_db)):
-
     result = db.query(models.Category).filter(models.Category.id == category_id).first()
     if result is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category does not exist")
 
-    expenses = db.query(models.Expense).filter(models.Expense.category_id == category_id).first()
-
-    if expenses:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot delete category with existing expenses")
-
-    db.delete(result)
+    result.is_active = False
     db.commit()
 
 @router.put("/{category_id}", response_model=schemas.CategoryRead)
