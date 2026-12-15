@@ -70,6 +70,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [editingExpense, setEditingExpense] = useState(null);
   const [editingCategory, setEditingCategory] = useState(null);
+  const [errorMsg, setErrorMsg] = useState(null);
 
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
@@ -139,6 +140,28 @@ export default function App() {
     setShowExpenseModal(true);
   };
 
+  const handleEditCategoryClick = (category) => {
+    //Αποθηκεύει ποια κατηγορία επεξεργαζόμαστε
+    setEditingCategory(category);
+    //Προ-συμπληρώνει τα πεδία της φόρμας με τα τρέχοντα στοιχεία της κατηγορίας
+    setCatName(category.name);
+    setCatColor(category.color);
+    setCatLimit(category.monthly_limit || '');
+    setShowCategoryModal(true);
+  };
+
+  const handleDeleteCategory = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this category?'))
+      return;
+    try {
+      await deleteCategory(id);
+      fetchData();
+    } catch (error) {
+      setErrorMsg(error.response?.data?.detail || 'Cannot delete category');
+      setTimeout(() => setErrorMsg(null), 5000); //Εξαφανίζεται μετά από 5 δευτ.
+    }
+  };
+
   const handleCreateExpense = async (e) => {
     e.preventDefault(); //Σταματάει το αυτόματο refresh της σελίδας από τη φόρμα
 
@@ -170,17 +193,25 @@ export default function App() {
 
   const handleCreateCategory = async (e) => {
     e.preventDefault();
+
+    const payload = {
+      name: catName,
+      color: catColor,
+      monthly_limit: catLimit ? parseFloat(catLimit) : null,
+    };
+
     try {
-      await createCategory({
-        name: catName,
-        color: catColor,
-        monthly_limit: catLimit ? Number(catLimit) : null,
-      });
+      if (editingCategory) {
+        await updateCategory(editingCategory.id, payload);
+      } else {
+        await createCategory(payload);
+      }
 
       setCatName('');
       setCatColor('#3B82F6');
       setCatLimit('');
       setShowCategoryModal(false);
+      setEditingCategory(null);
       fetchData();
     } catch (error) {
       console.error('Error creating category: ', error);
@@ -269,6 +300,15 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      {errorMsg && (
+        <div className="max-w-6xl mx-auto px-6 pt-4">
+          <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-lg flex items-center justify-between text-sm">
+            <span>{errorMsg}</span>
+            <button onClick={() => setErrorMsg(null)}>✕</button>
+          </div>
+        </div>
+      )}
 
       <main className="max-w-6xl mx-auto px-6 py-8">
         {loading ? (
@@ -384,35 +424,54 @@ export default function App() {
 
                     const isOver = limit && spent > limit;
 
+                    //Βρίσκει ολόκληρο το αντικείμενο της κατηγορίας από την κύρια λίστα (ώστε να έχουμε και χρώμα/όριο για το Edit)
+                    const fullCat = categories.find(
+                      (c) => c.id === cat.category_id,
+                    );
+
                     return (
                       <div key={cat.category_id}>
-                        <div className="flex justify-between text-sm mb-1">
+                        <div className="flex justify-between items-center text-sm mb-1">
                           <span className="font-medium text-slate-800">
                             {cat.name}
                           </span>
-                          <span className="text-slate-500">
-                            <strong
-                              className={
-                                isOver ? 'text-rose-600' : 'text-slate-900'
-                              }
-                            >
-                              {spent.toFixed(2)} €
-                            </strong>
-                            {limit ? ` / ${limit.toFixed(2)} €` : ' (No limit)'}
-                          </span>
-                        </div>
-                        {/* Το && σημαίνει "εμφάνισε την μπάρα μόνο αν η κατηγορία έχει όριο */}
-                        {limit && (
-                          <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                            <div
-                              className="h-2.5 rounded-full transition-all"
-                              style={{
-                                width: `${pct}%`,
-                                backgroundColor: isOver ? '#ef4444' : cat.color,
-                              }}
-                            ></div>
+
+                          <div className="flex items-center gap2">
+                            <span className="text-slate-500">
+                              <strong
+                                className={
+                                  isOver ? 'text-rose-600' : 'text-slate-900'
+                                }
+                              >
+                                {spent.toFixed(2)} €
+                              </strong>
+                              {limit ? `${limit.toFixed(2)} €` : ' (No limit)'}
+                            </span>
+
+                            {fullCat && (
+                              <div className="flex items-center gap-1 ml-1">
+                                <button
+                                  onClick={() =>
+                                    handleEditCategoryClick(fullCat)
+                                  }
+                                  className="text-slate-400 hover:text-blue-600 p-1 rounded transition-colors"
+                                  title="Edit Category"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" />
+                                </button>
+
+                                <button
+                                  onClick={() =>
+                                    handleDeleteCategory(fullCat.id)
+                                  }
+                                  className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            )}
                           </div>
-                        )}
+                        </div>
                       </div>
                     );
                   })}
@@ -643,9 +702,14 @@ export default function App() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-slate-900">New Category</h3>
+              <h3 className="text-lg font-bold text-slate-900">
+                {editingCategory ? 'Edit Category' : 'New Category'}
+              </h3>
               <button
-                onClick={() => setShowCategoryModal(false)}
+                onClick={() => {
+                  setShowCategoryModal(false);
+                  setEditingCategory(null);
+                }}
                 className="text-slate-400 hover:text-slate-600"
               >
                 <X className="w-5 h-5" />
@@ -702,12 +766,15 @@ export default function App() {
                   type="submit"
                   className="px-4 py-2 text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg"
                 >
-                  Create Category
+                  {editingCategory ? 'Save Changes' : 'Create Category'}
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setShowCategoryModal(false)}
+                  onClick={() => {
+                    setShowCategoryModal(false);
+                    setEditingCategory(null);
+                  }}
                   className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg"
                 >
                   Cancel
