@@ -514,13 +514,21 @@ export default function App() {
                                 : ' (No limit)'}
                             </span>
                             {!cat.isArchived && (
-                              <div className="flex items-center gap-1 ml-1">
+                              <div className="flex items-center gap-1.5">
                                 <button
-                                  onClick={() => handleEditCategoryClick(cat)}
-                                  className="text-slate-400 hover:text-blue-600 p-1 rounded transition-colors"
+                                  onClick={() => handleEditCategory(cat)} // (κράτα το δικό σου onClick όπως είναι για το edit)
+                                  className="text-slate-400 hover:text-indigo-600 transition-colors"
                                   title="Edit category"
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
+                                </button>
+
+                                <button
+                                  onClick={() => handleDeleteCategory(cat.id)}
+                                  className="text-slate-400 hover:text-rose-600 transition-colors"
+                                  title="Delete category"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             )}
