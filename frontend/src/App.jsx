@@ -266,12 +266,6 @@ export default function App() {
   const prevTotal = Number(summary?.prev_total || 0); //Σύνολο εξόδων προηγούμενου μήνα
   const pctChange = summary?.percentage_change;
 
-  //Μετατρέπει τα ποσά σε καθαρούς αριθμούς και κρατάει μόνο τις κατηγορίες με έξοδα > 0 για το γράφημα
-  //(...c) Αντιγράφει όλα τα υπάρχοντα πεδία της κατηγορίας όπως είναι (π.χ. όνομα, χρώμα, όριο)
-  const chartData = categoryStats
-    .map((c) => ({ ...c, spent: Number(c.spent || 0) }))
-    .filter((c) => c.spent > 0);
-
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       {/* Header */}
@@ -528,13 +522,6 @@ export default function App() {
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
                                 </button>
-                                <button
-                                  onClick={() => handleDeleteCategory(cat.id)}
-                                  className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
-                                  title="Delete category"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
                               </div>
                             )}
                           </div>
@@ -557,42 +544,6 @@ export default function App() {
                     );
                   })}
                 </div>
-              </div>
-            </div>
-
-            {/* Yearly Overview Bar Chart */}
-            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mt-8">
-              <h2 className="text-base font-semibold text-slate-900 mb-4">
-                Yearly Spending Overview ({year})
-              </h2>
-              <div className="h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={yearlyData}>
-                    <CartesianGrid
-                      strokeDasharray="3 3" //Διακεκομμένες
-                      vertical={false} //Μόνο τις οριζόντιες γραμμές
-                      stroke="#e2e8f0"
-                    />
-                    <XAxis
-                      dataKey="name"
-                      tick={{ fill: '#64748b', fontSize: 12 }}
-                    />
-                    <YAxis tick={{ fill: '#64748b', fontSize: 12 }} />
-                    <Tooltip
-                      formatter={(value) => [
-                        `${Number(value).toFixed(2)} €`,
-                        'Total Spent',
-                      ]}
-                      cursor={{ fill: '#f1f5f9' }}
-                    />
-                    <Bar
-                      dataKey="total_spent"
-                      fill="#4f46e5"
-                      radius={[6, 6, 0, 0]} //Στρογγυλεύει τις δύο πάνω γωνίες της μπάρας
-                      maxBarSize={48}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
               </div>
             </div>
 
@@ -665,6 +616,42 @@ export default function App() {
                   </table>
                 </div>
               )}
+            </div>
+
+            {/* Yearly Overview Bar Chart */}
+            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mt-8">
+              <h2 className="text-base font-semibold text-slate-900 mb-4">
+                Yearly Spending Overview ({year})
+              </h2>
+              <div className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={yearlyData}>
+                    <CartesianGrid
+                      strokeDasharray="3 3" //Διακεκομμένες
+                      vertical={false} //Μόνο τις οριζόντιες γραμμές
+                      stroke="#e2e8f0"
+                    />
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fill: '#64748b', fontSize: 12 }}
+                    />
+                    <YAxis tick={{ fill: '#64748b', fontSize: 12 }} />
+                    <Tooltip
+                      formatter={(value) => [
+                        `${Number(value).toFixed(2)} €`,
+                        'Total Spent',
+                      ]}
+                      cursor={{ fill: '#f1f5f9' }}
+                    />
+                    <Bar
+                      dataKey="total_spent"
+                      fill="#4f46e5"
+                      radius={[6, 6, 0, 0]} //Στρογγυλεύει τις δύο πάνω γωνίες της μπάρας
+                      maxBarSize={48}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           </>
         )}
