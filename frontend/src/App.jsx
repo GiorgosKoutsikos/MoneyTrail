@@ -121,6 +121,28 @@ export default function App() {
     fetchData();
   }, [year, month]);
 
+  const dailyChartData = categories
+    .map((cat) => {
+      const spent = expenses
+        .filter(
+          (exp) =>
+            exp.category_id === cat.id && exp.expense_date === selectedDate,
+        )
+        .reduce((sum, exp) => sum + Number(exp.amount), 0);
+
+      return {
+        category_id: cat.id,
+        name: cat.name,
+        spent,
+        color: cat.color || '#3B82F6',
+      };
+    })
+    .filter((item) => item.spent > 0);
+
+  const dailyExpenses = expenses.filter(
+    (exp) => exp.expense_date === selectedDate,
+  );
+
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this expense')) return;
     try {
@@ -375,9 +397,9 @@ export default function App() {
               {/* Left: Spending Breakdown Chart */}
               <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
                 <h2 className="text-base font-semibold text-slate-900 mb-4">
-                  Spending Breakdown
+                  Daily Spending Breakdown
                 </h2>
-                {chartData.length === 0 ? (
+                {dailyChartData.length === 0 ? (
                   <p className="text-sm text-slate-400 py-16 text-center">
                     No expenses recorded for this month.
                   </p>
@@ -386,14 +408,14 @@ export default function App() {
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
-                          data={chartData}
+                          data={dailyChartData}
                           dataKey="spent"
                           nameKey="name"
                           innerRadius={60}
                           outerRadius={90}
                           paddingAngle={3}
                         >
-                          {chartData.map((entry) => (
+                          {dailyChartData.map((entry) => (
                             <Cell key={entry.category_id} fill={entry.color} />
                           ))}
                         </Pie>
@@ -552,10 +574,10 @@ export default function App() {
             {/* Bottom Section: Recent Transactions Table */}
             <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mt-8">
               <h2 className="text-base font-semibold text-slate-900 mb-4">
-                Transactions ({MONTHS[month - 1]} {year})
+                Daily Transactions ({selectedDate})
               </h2>
 
-              {expenses.length === 0 ? (
+              {dailyExpenses.length === 0 ? (
                 <p className="text-sm text-slate-400 py-8 text-center">
                   No transactions found for this month.
                 </p>
@@ -572,7 +594,7 @@ export default function App() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-sm">
-                      {expenses.map((exp) => (
+                      {dailyExpenses.map((exp) => (
                         <tr key={exp.id} className="hover:bg-slate-50">
                           <td className="py-3 px-4 text-slate-600">
                             {exp.expense_date}
