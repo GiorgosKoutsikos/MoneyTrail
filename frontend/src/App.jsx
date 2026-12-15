@@ -468,7 +468,7 @@ export default function App() {
                 />
 
                 {/* Λίστα κατηγοριών για τη συγκεκριμένη ημέρα */}
-                <div className="space-y-4">
+                <div className="space-y-4 max-h-72 overflow-y-auto pr-2">
                   {visibleCategoriesForDay.map((cat) => {
                     const spent = expenses
                       .filter(
