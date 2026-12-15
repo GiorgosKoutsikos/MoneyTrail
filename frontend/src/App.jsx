@@ -436,7 +436,7 @@ export default function App() {
                             {cat.name}
                           </span>
 
-                          <div className="flex items-center gap2">
+                          <div className="flex items-center gap-2">
                             <span className="text-slate-500">
                               <strong
                                 className={
@@ -445,7 +445,9 @@ export default function App() {
                               >
                                 {spent.toFixed(2)} €
                               </strong>
-                              {limit ? `${limit.toFixed(2)} €` : ' (No limit)'}
+                              {limit
+                                ? ` / ${limit.toFixed(2)} €`
+                                : ' (No limit)'}
                             </span>
 
                             {fullCat && (
@@ -472,6 +474,21 @@ export default function App() {
                             )}
                           </div>
                         </div>
+
+                        {/* Κάτω σειρά: Η μπάρα προόδου από κάτω */}
+                        {limit && (
+                          <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                            <div
+                              className="h-full rounded-full transition-all duration-300"
+                              style={{
+                                width: `${pct}%`,
+                                backgroundColor: isOver
+                                  ? '#E11D48'
+                                  : cat.color || '#3B82F6',
+                              }}
+                            />
+                          </div>
+                        )}
                       </div>
                     );
                   })}

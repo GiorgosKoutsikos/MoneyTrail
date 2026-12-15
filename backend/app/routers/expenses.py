@@ -63,7 +63,7 @@ def update_expense(expense_id: int, expense_data: schemas.ExpenseUpdate, db: Ses
 
     if "category_id" in update_fields:
          category = (
-              db.query(models.Category).filter(models.Category.category_id == update_fields["category_id"]).first()
+              db.query(models.Category).filter(models.Category.id == update_fields["category_id"]).first()
          )
 
          if not category:
