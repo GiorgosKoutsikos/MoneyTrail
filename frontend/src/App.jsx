@@ -516,7 +516,7 @@ export default function App() {
                             {!cat.isArchived && (
                               <div className="flex items-center gap-1.5">
                                 <button
-                                  onClick={() => handleEditCategory(cat)} // (κράτα το δικό σου onClick όπως είναι για το edit)
+                                  onClick={() => handleEditCategoryClick(cat)}
                                   className="text-slate-400 hover:text-indigo-600 transition-colors"
                                   title="Edit category"
                                 >
